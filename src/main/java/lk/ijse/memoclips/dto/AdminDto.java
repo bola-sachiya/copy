@@ -13,6 +13,7 @@ public class AdminDto {
     private String name;
     private String password;
     private String role;
+    private String email;
 }
 
 

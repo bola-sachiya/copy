@@ -11,7 +11,7 @@ public class VideoSessionModel {
 
     public boolean saveVideoSession(VideoSessionDto dto) throws SQLException, ClassNotFoundException {
         return CrudUtil.execute(
-                "INSERT INTO Video_session (video_id, booking_id, videographer_id, duration, format) VALUES (?, ?, ?, ?, ?)",
+                "INSERT INTO videoSessions (videoId, bookingId, videographerId, duration, format) VALUES (?, ?, ?, ?, ?)",
                 dto.getVideoId(),
                 dto.getBookingId(),
                 dto.getVideographerId(),
@@ -22,7 +22,7 @@ public class VideoSessionModel {
 
     public boolean updateVideoSession(VideoSessionDto dto) throws SQLException, ClassNotFoundException {
         return CrudUtil.execute(
-                "UPDATE Video_session SET booking_id = ?, videographer_id = ?, duration = ?, format = ? WHERE video_id = ?",
+                "UPDATE videoSessions SET bookingId = ?, videographerId = ?, duration = ?, format = ? WHERE videoId = ?",
                 dto.getBookingId(),
                 dto.getVideographerId(),
                 dto.getDuration(),
@@ -32,56 +32,72 @@ public class VideoSessionModel {
     }
 
     public boolean deleteVideoSession(String id) throws SQLException, ClassNotFoundException {
-        return CrudUtil.execute("DELETE FROM Video_session WHERE video_id = ?", id);
+        return CrudUtil.execute("DELETE FROM videoSessions WHERE videoId = ?", id);
     }
 
     public VideoSessionDto searchVideoSession(String id) throws SQLException, ClassNotFoundException {
-        ResultSet rs = CrudUtil.execute("SELECT * FROM Video_session WHERE video_id = ?", id);
+        ResultSet rs = CrudUtil.execute("SELECT * FROM videoSessions WHERE videoId = ?", id);
         if (rs.next()) {
             return new VideoSessionDto(
-                    rs.getString("video_id"),
-                    rs.getString("booking_id"),
-                    rs.getString("videographer_id"),
-                    rs.getString("duration"),
-                    rs.getString("format")
+                    rs.getString(1),
+                    rs.getString(2),
+                    rs.getString(3),
+                    rs.getString(4),
+                    rs.getString(5)
             );
         }
         return null;
     }
 
     public ArrayList<VideoSessionDto> getAllVideoSessions() throws SQLException, ClassNotFoundException {
-        ResultSet rs = CrudUtil.execute("SELECT * FROM Video_session");
+        ResultSet rs = CrudUtil.execute("SELECT * FROM videosessions");
         ArrayList<VideoSessionDto> list = new ArrayList<>();
         while (rs.next()) {
             list.add(new VideoSessionDto(
-                    rs.getString("video_id"),
-                    rs.getString("booking_id"),
-                    rs.getString("videographer_id"),
-                    rs.getString("duration"),
-                    rs.getString("format")
+                    rs.getString(1),
+                    rs.getString(2),
+                    rs.getString(3),
+                    rs.getString(4),
+                    rs.getString(5)
             ));
         }
         return list;
     }
 
-    public String getNextVideoSessionId() throws SQLException, ClassNotFoundException {
-        ResultSet rs = CrudUtil.execute("SELECT video_id FROM Video_session ORDER BY video_id DESC LIMIT 1");
-        char prefix = 'V';
+    /*public String getNextVideoSessionId() throws SQLException, ClassNotFoundException {
+        ResultSet rs = CrudUtil.execute("SELECT videoId FROM videoSessions ORDER BY videoId DESC LIMIT 1");
+        String prefix = "VID";
 
         if (rs.next()) {
-            String lastId = rs.getString("video_id");
-            String numeric = lastId.substring(1);
+            String lastId = rs.getString("videoId");
+            String numeric = lastId.substring(prefix.length());
             int number = Integer.parseInt(numeric);
             return String.format(prefix + "%03d", number + 1);
         }
         return prefix + "001";
+    }*/
+
+    public String getNextVideoId() throws SQLException , ClassNotFoundException{
+        ResultSet resultSet = CrudUtil.execute("SELECT videoId FROM videosessions ORDER BY videoId DESC LIMIT 1");
+        String  tableCharacter = "VIDS";
+
+        if(resultSet.next()){
+            String lastId = resultSet.getString(1);
+            String lastIdNumberString = lastId.substring(tableCharacter.length());
+            int lastIdNumber = Integer.parseInt(lastIdNumberString);
+            int nextIdNumber = lastIdNumber + 1;
+            String nextIdString = String.format(tableCharacter + "%03d" , nextIdNumber);
+
+            return nextIdString;
+        }
+        return tableCharacter + "001";
     }
 
     public ArrayList<String> getAllVideoSessionIds() throws SQLException, ClassNotFoundException {
-        ResultSet rs = CrudUtil.execute("SELECT video_id FROM Video_session");
+        ResultSet rs = CrudUtil.execute("SELECT videoId FROM videoSessions");
         ArrayList<String> ids = new ArrayList<>();
         while (rs.next()) {
-            ids.add(rs.getString("video_id"));
+            ids.add(rs.getString("videoId"));
         }
         return ids;
     }

@@ -11,7 +11,7 @@ public class VideographerModel {
 
     public boolean saveVideographer(VideographerDto dto) throws SQLException, ClassNotFoundException {
         return CrudUtil.execute(
-                "INSERT INTO Videographer (videographer_id, name, contact, availability) VALUES (?, ?, ?, ?)",
+                "INSERT INTO Videographer (videographerId, name, contact, availability) VALUES (?, ?, ?, ?)",
                 dto.getVideographerId(),
                 dto.getName(),
                 dto.getContact(),
@@ -21,7 +21,7 @@ public class VideographerModel {
 
     public boolean updateVideographer(VideographerDto dto) throws SQLException, ClassNotFoundException {
         return CrudUtil.execute(
-                "UPDATE Videographer SET name = ?, contact = ?, availability = ? WHERE videographer_id = ?",
+                "UPDATE Videographer SET name = ?, contact = ?, availability = ? WHERE videographerId = ?",
                 dto.getName(),
                 dto.getContact(),
                 dto.getAvailability(),
@@ -30,14 +30,14 @@ public class VideographerModel {
     }
 
     public boolean deleteVideographer(String id) throws SQLException, ClassNotFoundException {
-        return CrudUtil.execute("DELETE FROM Videographer WHERE videographer_id = ?", id);
+        return CrudUtil.execute("DELETE FROM Videographer WHERE videographerId = ?", id);
     }
 
     public VideographerDto searchVideographer(String id) throws SQLException, ClassNotFoundException {
-        ResultSet rs = CrudUtil.execute("SELECT * FROM Videographer WHERE videographer_id = ?", id);
+        ResultSet rs = CrudUtil.execute("SELECT * FROM Videographer WHERE videographerId = ?", id);
         if (rs.next()) {
             return new VideographerDto(
-                    rs.getString("videographer_id"),
+                    rs.getString("videographerId"),
                     rs.getString("name"),
                     rs.getString("contact"),
                     rs.getString("availability")
@@ -51,7 +51,7 @@ public class VideographerModel {
         ArrayList<VideographerDto> list = new ArrayList<>();
         while (rs.next()) {
             list.add(new VideographerDto(
-                    rs.getString("videographer_id"),
+                    rs.getString("videographerId"),
                     rs.getString("name"),
                     rs.getString("contact"),
                     rs.getString("availability")
@@ -61,12 +61,12 @@ public class VideographerModel {
     }
 
     public String getNextVideographerId() throws SQLException, ClassNotFoundException {
-        ResultSet rs = CrudUtil.execute("SELECT videographer_id FROM Videographer ORDER BY videographer_id DESC LIMIT 1");
-        char prefix = 'V';
+        ResultSet rs = CrudUtil.execute("SELECT videographerId FROM Videographer ORDER BY videographerId DESC LIMIT 1");
+        String prefix = "VID";
 
         if (rs.next()) {
             String lastId = rs.getString(1);
-            String numericPart = lastId.substring(1); // Remove prefix
+            String numericPart = lastId.substring(prefix.length()); // Remove prefix
             int number = Integer.parseInt(numericPart);
             return String.format(prefix + "%03d", number + 1);
         }
@@ -74,10 +74,10 @@ public class VideographerModel {
     }
 
     public ArrayList<String> getAllVideographerIds() throws SQLException, ClassNotFoundException {
-        ResultSet rs = CrudUtil.execute("SELECT videographer_id FROM Videographer");
+        ResultSet rs = CrudUtil.execute("SELECT videographerId FROM Videographer");
         ArrayList<String> ids = new ArrayList<>();
         while (rs.next()) {
-            ids.add(rs.getString("videographer_id"));
+            ids.add(rs.getString("videographerId"));
         }
         return ids;
     }

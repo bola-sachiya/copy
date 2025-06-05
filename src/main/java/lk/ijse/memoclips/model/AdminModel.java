@@ -9,28 +9,30 @@ import java.util.ArrayList;
 
 public class AdminModel {
 
-    public boolean saveAdmin(AdminDto adminDto) throws SQLException, ClassNotFoundException {
+    public static boolean saveAdmin(AdminDto adminDto) throws SQLException, ClassNotFoundException {
         return CrudUtil.execute(
-                "INSERT INTO admin VALUES (?, ?, ?, ?)",
+                "INSERT INTO admin VALUES (?, ?, ?, ? , ? )",
                 adminDto.getAdminId(),
                 adminDto.getName(),
                 adminDto.getPassword(),
-                adminDto.getRole()
+                adminDto.getRole(),
+                adminDto.getEmail()
         );
     }
 
     public boolean updateAdmin(AdminDto adminDto) throws SQLException, ClassNotFoundException {
         return CrudUtil.execute(
-                "UPDATE admin SET name = ?, password = ?, role = ? WHERE adminId = ?",
+                "UPDATE admin SET name = ? , password = ? , role = ? , email= ? WHERE adminId = ?",
                 adminDto.getName(),
                 adminDto.getPassword(),
                 adminDto.getRole(),
+                adminDto.getEmail(),
                 adminDto.getAdminId()
         );
     }
 
     public boolean deleteAdmin(String adminId) throws SQLException, ClassNotFoundException {
-        return CrudUtil.execute("DELETE FROM admin WHERE admin_id = ?", adminId);
+        return CrudUtil.execute("DELETE FROM admin WHERE adminId = ?", adminId);
     }
 
     public AdminDto searchAdmin(String adminId) throws SQLException, ClassNotFoundException {
@@ -40,7 +42,8 @@ public class AdminModel {
                     rs.getString("adminId"),
                     rs.getString("name"),
                     rs.getString("password"),
-                    rs.getString("role")
+                    rs.getString("role"),
+                    rs.getString("email")
             );
         }
         return null;
@@ -54,7 +57,8 @@ public class AdminModel {
                     rs.getString("adminId"),
                     rs.getString("name"),
                     rs.getString("password"),
-                    rs.getString("role")
+                    rs.getString("role"),
+                    rs.getString("email")
             ));
         }
         return list;

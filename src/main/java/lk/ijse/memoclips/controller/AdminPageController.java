@@ -27,6 +27,7 @@ public class AdminPageController implements Initializable {
     public TableColumn<AdminTm , String> colName;
     public TableColumn<AdminTm , String> colPassword;
     public TableColumn<AdminTm , String> colRole;
+    public TableColumn<AdminTm , String> colEmail;
 
     public Button btnSave;
     public Button btnUpdate;
@@ -37,6 +38,8 @@ public class AdminPageController implements Initializable {
 
     private final String userNamePattern = "^[A-Za-z0-9_ ]{3,}$";
     private final String passwordPattern = "^[A-Za-z0-9@#$%^&+=]{6,}$";
+    public TextField txtEmail;
+
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
@@ -44,6 +47,7 @@ public class AdminPageController implements Initializable {
         colName.setCellValueFactory(new PropertyValueFactory<>("name"));
         colPassword.setCellValueFactory(new PropertyValueFactory<>("password"));
         colRole.setCellValueFactory(new PropertyValueFactory<>("role"));
+        colEmail.setCellValueFactory(new PropertyValueFactory<>("email"));
 
         try {
             resetPage();
@@ -60,7 +64,8 @@ public class AdminPageController implements Initializable {
                                 adminDto.getAdminId(),
                                 adminDto.getName(),
                                 adminDto.getPassword(),
-                                adminDto.getRole()
+                                adminDto.getRole(),
+                                adminDto.getEmail()
                         )).toList()
         ));
     }
@@ -88,6 +93,7 @@ public class AdminPageController implements Initializable {
         String adminName = txtName.getText();
         String password = txtPassword.getText();
         String role = txtRole.getText();
+        String email = txtEmail.getText();
 
         boolean isValidName = adminName.matches(userNamePattern);
         boolean isValidPassword = password.matches(passwordPattern);
@@ -105,7 +111,8 @@ public class AdminPageController implements Initializable {
                 adminId,
                 adminName,
                 password,
-                role
+                role,
+                email
         );
 
         if (isValidName && isValidPassword && isValidRole){
@@ -130,27 +137,42 @@ public class AdminPageController implements Initializable {
         String adminName = txtName.getText();
         String password = txtPassword.getText();
         String role = txtRole.getText();
+        String email = txtEmail.getText();
 
-        AdminDto adminDto = new AdminDto(
-                adminId,
-                adminName,
-                password,
-                role
-        );
+        boolean isValidName = adminName.matches(userNamePattern);
+        boolean isValidPassword = password.matches(passwordPattern);
+        boolean isValidRole = role.matches(role);
 
+        txtName.setStyle(txtName.getStyle() + ";-fx-border-color: #7367F0;");
+        txtPassword.setStyle(txtPassword.getStyle() + ";-fx-border-color: #7367F0");
+        txtRole.setStyle(txtRole.getStyle() + ";-fx-border-color: #7367F0");
+
+        if (!isValidName) txtName.setStyle("-fx-border-color: red;");
+        if (!isValidPassword) txtPassword.setStyle("-fx-border-color: red;");
+        if (!isValidRole) txtRole.setStyle("-fx-border-color: red;");
+
+        if (isValidName && isValidPassword && isValidRole) {
+            AdminDto adminDto = new AdminDto(
+                    adminId,
+                    adminName,
+                    password,
+                    role,
+                    email
+            );
             try {
                 boolean isUpdated = adminModel.updateAdmin(adminDto);
 
-                if (isUpdated){
+                if (isUpdated) {
                     resetPage();
-                    new Alert(Alert.AlertType.INFORMATION,"Successfully Updated!").show();
-                }else {
-                    new Alert(Alert.AlertType.ERROR,"Update Failed").show();
+                    new Alert(Alert.AlertType.INFORMATION, "Successfully Updated!").show();
+                } else {
+                    new Alert(Alert.AlertType.ERROR, "Update Failed").show();
                 }
-            }catch (Exception e){
+            } catch (Exception e) {
                 e.printStackTrace();
-                new Alert(Alert.AlertType.ERROR,"Something went wrong!").show();
+                new Alert(Alert.AlertType.ERROR, "Something went wrong!").show();
             }
+        }
     }
 
     public void btnDeleteOnAction(ActionEvent actionEvent) {
@@ -187,10 +209,10 @@ public class AdminPageController implements Initializable {
         AdminTm selectedItem = tblAdmin.getSelectionModel().getSelectedItem();
 
         if (selectedItem != null) {
-            lblAdminId.setText(selectedItem.getAdminId());
             txtName.setText(selectedItem.getName());
             txtPassword.setText(selectedItem.getPassword());
             txtRole.setText(selectedItem.getRole());
+            txtEmail.setText(selectedItem.getEmail());
 
             btnSave.setDisable(true);
             btnUpdate.setDisable(false);

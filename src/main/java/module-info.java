@@ -3,6 +3,8 @@ module lk.ijse.memoclips {
     requires javafx.fxml;
     requires java.sql;
     requires static lombok;
+    requires java.desktop;
+    requires jakarta.mail;
 
 
     opens lk.ijse.memoclips.controller to javafx.fxml;

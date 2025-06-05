@@ -1,6 +1,6 @@
 package lk.ijse.memoclips.model;
 
-import lk.ijse.memoclips.dto.SupplierIdDto;
+import lk.ijse.memoclips.dto.SupplierDto;
 import lk.ijse.memoclips.utill.CrudUtil;
 
 import java.sql.ResultSet;
@@ -9,9 +9,9 @@ import java.util.ArrayList;
 
 public class SupplierModel {
 
-    public boolean saveSupplier(SupplierIdDto dto) throws SQLException, ClassNotFoundException {
+    public boolean saveSupplier(SupplierDto dto) throws SQLException, ClassNotFoundException {
         return CrudUtil.execute(
-                "INSERT INTO Supplier (supplier_id, name, contact, supply_quantity) VALUES (?, ?, ?, ?)",
+                "INSERT INTO Supplier (supplierId, name, contact, supplyQuantity) VALUES (?, ?, ?, ?)",
                 dto.getSupplierId(),
                 dto.getName(),
                 dto.getContact(),
@@ -19,9 +19,9 @@ public class SupplierModel {
         );
     }
 
-    public boolean updateSupplier(SupplierIdDto dto) throws SQLException, ClassNotFoundException {
+    public boolean updateSupplier(SupplierDto dto) throws SQLException, ClassNotFoundException {
         return CrudUtil.execute(
-                "UPDATE Supplier SET name = ?, contact = ?, supply_quantity = ? WHERE supplier_id = ?",
+                "UPDATE Supplier SET name = ?, contact = ?, supplyQuantity = ? WHERE supplierId = ?",
                 dto.getName(),
                 dto.getContact(),
                 dto.getSupplyQuantity(),
@@ -30,43 +30,43 @@ public class SupplierModel {
     }
 
     public boolean deleteSupplier(String supplierId) throws SQLException, ClassNotFoundException {
-        return CrudUtil.execute("DELETE FROM Supplier WHERE supplier_id = ?", supplierId);
+        return CrudUtil.execute("DELETE FROM Supplier WHERE supplierId = ?", supplierId);
     }
 
-    public SupplierIdDto searchSupplier(String supplierId) throws SQLException, ClassNotFoundException {
-        ResultSet rs = CrudUtil.execute("SELECT * FROM Supplier WHERE supplier_id = ?", supplierId);
+    public SupplierDto searchSupplier(String supplierId) throws SQLException, ClassNotFoundException {
+        ResultSet rs = CrudUtil.execute("SELECT * FROM Supplier WHERE supplierId = ?", supplierId);
         if (rs.next()) {
-            return new SupplierIdDto(
-                    rs.getString("supplier_id"),
+            return new SupplierDto(
+                    rs.getString("supplierId"),
                     rs.getString("name"),
                     rs.getString("contact"),
-                    rs.getString("supply_quantity")
+                    rs.getString("supplyQuantity")
             );
         }
         return null;
     }
 
-    public ArrayList<SupplierIdDto> getAllSuppliers() throws SQLException, ClassNotFoundException {
+    public ArrayList<SupplierDto> getAllSuppliers() throws SQLException, ClassNotFoundException {
         ResultSet rs = CrudUtil.execute("SELECT * FROM Supplier");
-        ArrayList<SupplierIdDto> list = new ArrayList<>();
+        ArrayList<SupplierDto> list = new ArrayList<>();
         while (rs.next()) {
-            list.add(new SupplierIdDto(
-                    rs.getString("supplier_id"),
+            list.add(new SupplierDto(
+                    rs.getString("supplierId"),
                     rs.getString("name"),
                     rs.getString("contact"),
-                    rs.getString("supply_quantity")
+                    rs.getString("supplyQuantity")
             ));
         }
         return list;
     }
 
     public String getNextSupplierId() throws SQLException, ClassNotFoundException {
-        ResultSet rs = CrudUtil.execute("SELECT supplier_id FROM Supplier ORDER BY supplier_id DESC LIMIT 1");
-        char prefix = 'S';
+        ResultSet rs = CrudUtil.execute("SELECT supplierId FROM Supplier ORDER BY supplierId DESC LIMIT 1");
+        String prefix = "SUP";
 
         if (rs.next()) {
             String lastId = rs.getString(1);
-            String numericPart = lastId.substring(1);
+            String numericPart = lastId.substring(prefix.length());
             int number = Integer.parseInt(numericPart);
             return String.format(prefix + "%03d", number + 1);
         }
@@ -74,10 +74,10 @@ public class SupplierModel {
     }
 
     public ArrayList<String> getAllSupplierIds() throws SQLException, ClassNotFoundException {
-        ResultSet rs = CrudUtil.execute("SELECT supplier_id FROM Supplier");
+        ResultSet rs = CrudUtil.execute("SELECT supplierId FROM Supplier");
         ArrayList<String> list = new ArrayList<>();
         while (rs.next()) {
-            list.add(rs.getString("supplier_id"));
+            list.add(rs.getString("supplierId"));
         }
         return list;
     }
