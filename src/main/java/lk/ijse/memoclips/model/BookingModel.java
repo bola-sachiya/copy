@@ -1,8 +1,11 @@
 package lk.ijse.memoclips.model;
 
+import javafx.scene.control.Alert;
+import lk.ijse.memoclips.db.DBConnection;
 import lk.ijse.memoclips.dto.BookingDto;
 import lk.ijse.memoclips.utill.CrudUtil;
 
+import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -11,7 +14,7 @@ public class BookingModel {
 
     public boolean saveBooking(BookingDto dto) throws SQLException, ClassNotFoundException {
         return CrudUtil.execute(
-                "INSERT INTO Booking (booking_id, customer_id, date, time, location, event_type, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO Booking (bookingId, customer_id, date, time, location, event_type, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 dto.getBookingId(),
                 dto.getCustomerId(),
                 dto.getDate(),
@@ -37,14 +40,14 @@ public class BookingModel {
 
     public boolean deleteBooking(String bookingId) throws SQLException, ClassNotFoundException {
         return CrudUtil.execute(
-                "DELETE FROM Booking WHERE booking_id = ?",
+                "DELETE FROM booking WHERE booking_id = ?",
                 bookingId
         );
     }
 
     public BookingDto searchBooking(String bookingId) throws SQLException, ClassNotFoundException {
         ResultSet rs = CrudUtil.execute(
-                "SELECT * FROM Booking WHERE booking_id = ?",
+                "SELECT * FROM booking WHERE booking_id = ?",
                 bookingId
         );
 
@@ -63,7 +66,7 @@ public class BookingModel {
     }
 
     public ArrayList<BookingDto> getAllBookings() throws SQLException, ClassNotFoundException {
-        ResultSet rs = CrudUtil.execute("SELECT * FROM Booking");
+        ResultSet rs = CrudUtil.execute("SELECT * FROM booking");
         ArrayList<BookingDto> list = new ArrayList<>();
 
         while (rs.next()) {
@@ -82,7 +85,7 @@ public class BookingModel {
     }
 
     public String getNextBookingId() throws SQLException, ClassNotFoundException {
-        ResultSet rs = CrudUtil.execute("SELECT bookingId FROM Booking ORDER BY bookingId DESC LIMIT 1");
+        ResultSet rs = CrudUtil.execute("SELECT bookingId FROM booking ORDER BY bookingId DESC LIMIT 1");
         String prefix = "BOOK";
 
         if (rs.next()) {
@@ -96,7 +99,7 @@ public class BookingModel {
     }
 
     public ArrayList<String> getAllBookingIds() throws SQLException, ClassNotFoundException {
-        ResultSet rs = CrudUtil.execute("SELECT bookingId FROM Booking");
+        ResultSet rs = CrudUtil.execute("SELECT bookingId FROM booking");
         ArrayList<String> ids = new ArrayList<>();
 
         while (rs.next()) {
@@ -106,7 +109,7 @@ public class BookingModel {
     }
 
     public ArrayList<BookingDto> getBookingsByCustomerId(String customerId) throws SQLException, ClassNotFoundException {
-        ResultSet rs = CrudUtil.execute("SELECT * FROM Booking WHERE customerId = ?", customerId);
+        ResultSet rs = CrudUtil.execute("SELECT * FROM booking WHERE customerId = ?", customerId);
         ArrayList<BookingDto> list = new ArrayList<>();
 
         while (rs.next()) {
@@ -121,5 +124,73 @@ public class BookingModel {
             ));
         }
         return list;
+    }
+
+    public boolean placeBooking(BookingDto bookingDto) throws SQLException, ClassNotFoundException {
+        Connection connection = DBConnection.getInstance().getConnection();
+        String type = "";
+        String photographer = "";
+        String videographer = "";
+        try {
+            connection.setAutoCommit(false);
+                ResultSet rstType = CrudUtil.execute("SELECT bookingType FROM booking WHERE bookingId = ? DESC LIMIT 1", bookingDto.getBookingId());
+                ResultSet availability = CrudUtil.execute("SELECT availability FROM Photographer WHERE availability = 'available' ");
+                ResultSet videoAvailability = CrudUtil.execute("SELECT availability FROM videographer WHERE availability = 'available' ");
+                while (rstType.next()){
+                    type = rstType.getString("bookingType");
+                }
+
+                while (availability.next()){
+                    photographer = availability.getString("availability");
+                      }
+                while (videoAvailability.next()){
+                    videographer = videoAvailability.getString("availability");
+                }
+
+                boolean isTypeUpdated = false;
+                if (type.equalsIgnoreCase("Wedding")){
+
+                    boolean updated = CrudUtil.execute("Update photographer SET status = 'Booked' WHERE availability = ?", photographer);
+                    if (updated) {
+                        isTypeUpdated = CrudUtil.execute("Update videographer SET status = 'Booked' WHERE availability = ?", videographer);
+                    }
+
+                } else if (type.equalsIgnoreCase("Studio")){
+
+                    isTypeUpdated = CrudUtil.execute("Update photographer SET status = 'Booked' WHERE availability = ?", photographer);
+
+                } else if (type.equalsIgnoreCase("Outdoor")) {
+
+                    boolean updated = CrudUtil.execute("Update photographer SET status = 'Booked' WHERE availability = ?", photographer);
+                    if (updated) {
+                        isTypeUpdated = CrudUtil.execute("Update videographer SET status = 'Booked' WHERE availability = ?", videographer);
+                    }
+
+                } else if (type.equalsIgnoreCase("Potrait")) {
+
+                    isTypeUpdated = CrudUtil.execute("Update photographer SET status = 'Booked' WHERE availability = ?", photographer);
+
+                } else {
+
+                    boolean updated = CrudUtil.execute("Update photographer SET status = 'Booked' WHERE availability = ?", photographer);
+                    if (updated) {
+                        isTypeUpdated = CrudUtil.execute("Update videographer SET status = 'Booked' WHERE availability = ?", videographer);
+                    }
+
+                }
+
+                if (isTypeUpdated) {
+                    connection.commit();
+                    return true;
+                }
+                connection.rollback();
+                return false;
+        } catch (Exception e) {
+            // new Alert(Alert.AlertType.ERROR, "Error in connecting to database").show();
+            return false;
+        } finally {
+            connection.setAutoCommit(true);
+            return true;
+        }
     }
 }

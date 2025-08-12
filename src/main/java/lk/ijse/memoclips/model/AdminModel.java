@@ -22,7 +22,7 @@ public class AdminModel {
 
     public boolean updateAdmin(AdminDto adminDto) throws SQLException, ClassNotFoundException {
         return CrudUtil.execute(
-                "UPDATE admin SET name = ? , password = ? , role = ? , email= ? WHERE adminId = ?",
+                "UPDATE admin SET name = ?, password = ?, role = ?, email = ? WHERE adminId = ?",
                 adminDto.getName(),
                 adminDto.getPassword(),
                 adminDto.getRole(),

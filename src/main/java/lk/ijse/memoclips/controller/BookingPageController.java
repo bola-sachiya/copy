@@ -38,6 +38,7 @@ public class BookingPageController implements Initializable {
     public TableColumn<BookingTm,String> colStatus;
 
     private final BookingModel bookingModel = new BookingModel();
+    public Button btnPlaceBooking;
 
 
     public void initialize(java.net.URL url, java.util.ResourceBundle resourceBundle) {
@@ -195,5 +196,29 @@ public class BookingPageController implements Initializable {
             btnDelete.setDisable(false);
         }
 
+    }
+
+    public void btnPlaceBookingOnAction(ActionEvent actionEvent) {
+        String bookingId = lblBookingId.getText();
+        String customerId = txtCustomerId.getText();
+        String bookingDate = txtDate.getText();
+        String bookingTime = txtTime.getText();
+        String bookingLocation = txtLocation.getText();
+        String eventType = txtEventType.getText();
+        String bookingStatus = txtStatus.getText();
+
+        BookingDto bookingDto = new BookingDto(bookingId,customerId,bookingDate,bookingTime,bookingLocation,eventType,bookingStatus);
+        try {
+            boolean isSaved = bookingModel.placeBooking(bookingDto);
+            if (isSaved){
+                resetPage();
+                new Alert(Alert.AlertType.INFORMATION,"Booking Placed Successfully!").show();
+            }else {
+                new Alert(Alert.AlertType.ERROR,"Booking Placement Failed").show();
+            }
+        }catch (Exception e){
+            e.printStackTrace();
+            new Alert(Alert.AlertType.ERROR,"Something went wrong!").show();
+        }
     }
 }

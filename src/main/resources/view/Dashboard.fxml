@@ -2,19 +2,20 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.effect.Reflection?>
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
 <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="1000.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="lk.ijse.memoclips.controller.DashBoardPageController">
    <children>
       <HBox layoutX="195.0" layoutY="200.0" prefHeight="100.0" prefWidth="200.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
          <children>
-            <VBox prefHeight="1001.0" prefWidth="348.0" style="-fx-background-color: #b8e994;">
+            <VBox prefHeight="1001.0" prefWidth="348.0" style="-fx-background-color: FDB777;">
                <children>
                   <Button mnemonicParsing="false" onAction="#btnAdminOnAction" prefHeight="29.0" prefWidth="219.0" style="-fx-background-radius: 12px; -fx-border-radius: 12px; -fx-border-color: #000; -fx-border-width: 2;" text="Admin">
                      <VBox.margin>
@@ -207,17 +208,31 @@
             </VBox>
             <AnchorPane fx:id="ancDashboard" prefHeight="854.0" prefWidth="1298.0" style="-fx-background-color: #e1d9ea;">
                <children>
-                  <StackPane prefHeight="599.0" prefWidth="1300.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                  <VBox layoutX="-1.0" layoutY="1.0" prefHeight="998.0" prefWidth="1278.0">
                      <children>
-                        <ImageView fitHeight="700.0" fitWidth="1145.0" pickOnBounds="true" preserveRatio="true">
-                           <image>
-                              <Image url="@../images/5e3ac5301e65cbf25f6007ad1d0ad43f.jpg" />
-                           </image>
-                           <effect>
-                              <Reflection />
-                           </effect>
-                        </ImageView>
-                     </children></StackPane>
+                        <BorderPane prefHeight="200.0" prefWidth="1280.0">
+                           <VBox.margin>
+                              <Insets top="300.0" />
+                           </VBox.margin>
+                           <center>
+                              <Label prefHeight="142.0" prefWidth="601.0" text="Memoclips.lk" textFill="#b94a36" BorderPane.alignment="CENTER">
+                                 <font>
+                                    <Font name="Impact" size="96.0" />
+                                 </font>
+                              </Label>
+                           </center>
+                        </BorderPane>
+                        <BorderPane prefHeight="200.0" prefWidth="1280.0">
+                           <center>
+                              <Label prefHeight="142.0" prefWidth="805.0" text="Sinceraly For You..." textFill="#7e7371" BorderPane.alignment="CENTER">
+                                 <font>
+                                    <Font name="Impact" size="96.0" />
+                                 </font>
+                              </Label>
+                           </center>
+                        </BorderPane>
+                     </children>
+                  </VBox>
                </children></AnchorPane>
          </children>
       </HBox>
